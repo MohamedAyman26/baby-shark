@@ -1,0 +1,33 @@
+# Disable script execution inside uploads directory
+Options -Indexes -ExecCGI
+
+# Prevent PHP execution under mod_php (Apache)
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+
+# Strip handlers for executable extensions
+RemoveHandler .php .php3 .php4 .php5 .php7 .php8 .phtml .phar .pl .py .cgi .sh .shtml .asp .aspx .jsp
+RemoveType .php .php3 .php4 .php5 .php7 .php8 .phtml .phar .pl .py .cgi .sh .shtml .asp .aspx .jsp
+
+# Explicitly deny access to script/executable/hidden files
+<FilesMatch "(?i)(\.(php[0-9]?|phtml|phar|cgi|pl|py|sh|shtml|asp|aspx|jsp|ht[a-z]+|svg|html?|js|xml)$|^\.)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Force safe content handling
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>

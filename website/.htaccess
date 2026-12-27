@@ -1,0 +1,58 @@
+# Baby Shark Travel & Tourism - Root .htaccess
+# Routes web requests to public/ when the document root is the project root (e.g., Hostinger public_html).
+# Works from any domain and any subfolder (no hardcoded RewriteBase).
+
+Options -Indexes -MultiViews
+
+# Block dotfiles (.env, .git, .htaccess, etc.)
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Block sensitive files in project root
+<FilesMatch "(?i)(^config.*\.php$|\.(md|json|sql|yml|yaml|log|lock|ini|sh|bak|dist|env)$|^Dockerfile$|^composer\..*|^package\..*)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct web access to private directories
+    RewriteRule ^(app|views|lang|database|storage|tests|docker|docs)(/|$) - [F,L,NC]
+
+    # Block hidden files/directories anywhere in path
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # Block sensitive root files even if requested via rewrite
+    RewriteRule ^config[^/]*\.php$ - [F,L,NC]
+    RewriteRule \.(md|json|sql)$ - [F,L,NC]
+
+    # Block script execution inside uploads directory
+    RewriteRule ^public/uploads/.*\.(php[0-9]?|phtml|phar|cgi|pl|py|sh|shtml|asp|aspx|jsp|ht[a-z]+)$ - [F,L,NC]
+
+    # Already routed into public/
+    RewriteRule ^public/ - [L]
+
+    # Route root directly to public/index.php without exposing /public/
+    RewriteRule ^$ public/index.php [QSA,L]
+
+    # Route everything else into public/
+    RewriteRule ^(.*)$ public/$1 [QSA,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>
